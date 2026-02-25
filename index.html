@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber-Pink Learning Dashboard</title>
+    <style>
+        :root {
+            --bg-base: #050008;
+            --neon-primary: #FF007F;
+            --neon-secondary: #FF4DA6;
+            --neon-violet: #8A2BE2;
+            --success: #39FF14;
+            --danger: #FF3131;
+            
+            --neon-accent: #00A3FF; 
+            --neon-accent-bg: rgba(0, 163, 255, 0.1);
+            --neon-accent-shadow: rgba(0, 163, 255, 0.2);
+            
+            --glass-bg-1: rgba(255, 255, 255, 0.06);
+            --glass-bg-2: rgba(255, 255, 255, 0.10);
+            --glass-border: rgba(255, 0, 127, 0.35);
+            --glass-blur: blur(16px);
+            
+            --text-main: #f8f8f8;
+            --text-muted: #b0b0b0;
+            
+            --spacing-4: 4px; --spacing-8: 8px; --spacing-12: 12px;
+            --spacing-16: 16px; --spacing-24: 24px; --spacing-32: 32px;
+            --spacing-48: 48px; --spacing-64: 64px;
+            
+            --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-base: #f0e6ea;
+                --text-main: #1a0010;
+                --text-muted: #555555;
+                --glass-bg-1: rgba(255, 0, 127, 0.05);
+                --glass-bg-2: rgba(255, 0, 127, 0.1);
+                --glass-border: rgba(255, 0, 127, 0.5);
+                
+                --neon-accent: #0055A4;
+                --neon-accent-bg: rgba(0, 85, 164, 0.08);
+                --neon-accent-shadow: rgba(0, 85, 164, 0.2);
+            }
+            body {
+                background: var(--bg-base) !important;
+                background-image: radial-gradient(circle at top, #ffe6f0 0%, var(--bg-base) 100%) !important;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at top, #1a0010 0%, var(--bg-base) 100%),
+                url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.05"/%3E%3C/svg%3E');
+            color: var(--text-main);
+            font-size: 14pt;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+            margin-bottom: var(--spacing-16);
+        }
+        
+        h1 { font-size: clamp(2rem, 5vw, 4rem); }
+        h2 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+        h3 { font-size: clamp(1.2rem, 3vw, 1.8rem); }
+        p { margin-bottom: var(--spacing-16); line-height: 1.6; max-width: 70ch; }
+        
+        @media (prefers-color-scheme: light) {
+            h1, h2, h3 { color: var(--text-main); text-shadow: none; }
+        }
+
+        nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            max-width: 1000px;
+            background: var(--glass-bg-1);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: var(--spacing-12) var(--spacing-24);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            padding: var(--spacing-8) var(--spacing-16);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--neon-primary);
+        }
+
+        nav a.active {
+            color: #fff;
+            background: linear-gradient(90deg, var(--neon-primary), var(--neon-secondary));
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+            transform: scale(1.05);
+        }
+
+        nav a:focus-visible {
+            outline: 2px solid var(--neon-primary);
+            outline-offset: 4px;
+        }
+
+        main {
+            flex: 1;
+            padding: 120px var(--spacing-24) var(--spacing-64);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-pane {
+            background: var(--glass-bg-1);
+            backdrop-filter: var(--glass-blur) saturate(140%);
+            -webkit-backdrop-filter: var(--glass-blur) saturate(140%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-32);
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: var(--spacing-32);
+            box-shadow: inset 0 0 15px rgba(255, 0, 127, 0.05), 0 10px 30px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .hero {
+            text-align: center;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .cefr-badge {
+            background: var(--neon-accent-bg);
+            color: var(--neon-accent);
+            border: 1px solid var(--neon-accent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-bottom: var(--spacing-16);
+            letter-spacing: 2px;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--neon-accent-shadow);
+        }
+
+        .hero-img, .content-img {
+            width: 100%;
+            max-width: 800px;
+            border-radius: var(--radius-md);
+            margin: var(--spacing-24) 0;
+            border: 1px solid var(--neon-secondary);
+            box-shadow: 0 0 20px rgba(255, 77, 166, 0.2);
+            object-fit: cover;
+        }
+
+        .hero-img { height: 400px; }
+        .content-img { height: 300px; }
+        
+        .img-caption {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: var(--spacing-24);
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: var(--spacing-12) var(--spacing-16);
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(150, 150, 150, 0.3);
+            border-radius: var(--radius-sm);
+            color: inherit;
+            font-size: 1rem;
+            margin-bottom: var(--spacing-16);
+            transition: all 0.3s;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            input[type="text"], select {
+                background: rgba(0, 0, 0, 0.3);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                color: #fff;
+            }
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--neon-primary);
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #FF007F, #CC0066);
+            color: white;
+            border: none;
+            padding: var(--spacing-12) var(--spacing-24);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 0, 127, 0.4);
+            margin-top: var(--spacing-8);
+        }
+
+        button:hover {
+            filter: brightness(1.2);
+            box-shadow: 0 6px 20px rgba(255, 0, 127, 0.6);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: transparent;
+            border: 1px solid var(--neon-accent);
+            color: var(--neon-accent);
+            box-shadow: none;
+        }
+        
+        button.secondary:hover {
+            background: var(--neon-accent-bg);
+            box-shadow: 0 0 15px var(--neon-accent-shadow);
+        }
+
+        .exercise-item {
+            background: var(--glass-bg-2);
+            padding: var(--spacing-24);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-24);
+            border-left: 4px solid var(--neon-violet);
+        }
+
+        .feedback {
+            margin-top: var(--spacing-8);
+            font-size: 0.9rem;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .correct { color: var(--success); text-shadow: 0 0 5px rgba(57, 255, 20, 0.5); }
+        .incorrect { color: var(--danger); text-shadow: 0 0 5px rgba(255, 49, 49, 0.5); }
+        
+        @media (prefers-color-scheme: light) {
+            .correct { color: #008800; text-shadow: none; }
+            .incorrect { color: #cc0000; text-shadow: none; }
+        }
+
+        .solution-box {
+            display: none;
+            background: var(--neon-accent-bg);
+            border: 1px dashed var(--neon-accent);
+            padding: var(--spacing-12);
+            margin-top: var(--spacing-12);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            color: var(--neon-accent);
+            font-weight: bold;
+        }
+
+        .qcm-option {
+            display: block;
+            padding: var(--spacing-12);
+            margin-bottom: var(--spacing-8);
+            background: rgba(150,150,150,0.05);
+            border: 1px solid rgba(150,150,150,0.2);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        @media (prefers-color-scheme: dark) {
+            .qcm-option {
+                background: rgba(255,255,255,0.05);
+                border: 1px solid rgba(255,255,255,0.1);
+            }
+        }
+        .qcm-option:hover {
+            background: rgba(150, 150, 150, 0.15);
+        }
+        .qcm-option input {
+            margin-right: var(--spacing-12);
+        }
+        
+        .transcript-box {
+            background: var(--glass-bg-2);
+            padding: var(--spacing-24);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-32);
+            border: 1px solid rgba(150,150,150,0.2);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .transcript-box h3 {
+            color: var(--neon-accent);
+            margin-bottom: var(--spacing-12);
+        }
+
+        .ex-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            margin-top: var(--spacing-32);
+        }
+
+        .breadcrumb {
+            color: var(--neon-accent);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            text-align: center;
+            padding: var(--spacing-24);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(150,150,150,0.2);
+            margin-top: auto;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(57, 255, 20, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(57, 255, 20, 0); }
+        }
+        
+        @keyframes shake-red {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); border-color: var(--danger); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        .anim-correct { animation: pulse-green 1s; border-color: var(--success) !important; }
+        .anim-incorrect { animation: shake-red 0.4s; border-color: var(--danger) !important; }
+
+        @media (max-width: 768px) {
+            nav { width: 95%; flex-wrap: wrap; padding: var(--spacing-8); }
+            nav a { font-size: 0.8rem; padding: var(--spacing-4) var(--spacing-8); }
+            main { padding-top: 140px; }
+            .hero-img { height: 250px; }
+            .ex-nav { flex-direction: column; gap: var(--spacing-16); }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#home" class="nav-link active" data-target="home">🏠 Home</a>
+        <a href="#theory" class="nav-link" data-target="theory">📚 Theory</a>
+        <a href="#exercises-index" class="nav-link" data-target="exercises-index">📝 Exercises</a>
+        <a href="#closing" class="nav-link" data-target="closing">🏁 Closing</a>
+    </nav>
+
+    <main>
+        <!-- HOME SECTION -->
+        <section id="home" class="active">
+            <div class="glass-pane hero">
+                <div style="font-size: 0.9rem; color: var(--neon-accent); text-transform: uppercase; font-weight: bold; letter-spacing: 1px; margin-bottom: 32px;">site designed by prof. MARIA GRAZIA BIANCO — 2026</div>
+                <span class="cefr-badge">A1 / A2 English</span>
+                <h1>Describing Personality</h1>
+                <h3>The Digital Soul - 2026 Edition</h3>
+                <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80" alt="Cyberpunk neon server room" class="hero-img">
+                <p class="img-caption">Explore character traits through the prism of technology.</p>
+                <p>Welcome to your interactive dashboard. Follow the modules to practice grammar, vocabulary, and listening comprehension.</p>
+                <button onclick="navigate('theory')">Start Module 🚀</button>
+            </div>
+        </section>
+
+        <!-- THEORY SECTION -->
+        <section id="theory">
+            <div class="glass-pane">
+                <h2>📚 Theory: Describing Personality</h2>
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80" alt="Team working together" class="content-img">
+                <p class="img-caption">Focus on vocabulary and grammar in context.</p>
+                
+                <p>In this module, you will practice using personality adjectives, the verb "to be" (affirmative, negative, interrogative), and possessives.</p>
+                
+                <div style="background: rgba(0,0,0,0.1); padding: 20px; border-radius: 12px; margin: 20px 0; border-left: 4px solid var(--neon-accent);">
+                    <p><strong>Key grammar and vocabulary covered:</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.6;">
+                        <li><strong>Adjectives:</strong> patient, organised, curious, friendly, kind, responsible, serious, creative...</li>
+                        <li><strong>Demonstratives:</strong> this, that, these, those.</li>
+                        <li><strong>Verb To Be:</strong> Affirmative, Negative (isn't, aren't), Interrogative.</li>
+                    </ul>
+                </div>
+                
+                <button onclick="navigate('exercises-index')">Go to Exercises ➡️</button>
+            </div>
+        </section>
+
+        <!-- EXERCISES INDEX -->
+        <section id="exercises-index">
+            <div class="glass-pane">
+                <h2>📝 Exercises Index</h2>
+                <p>Select an exercise below to test your skills.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 24px;">
+                    <button class="secondary" onclick="navigate('ex1')">Exercise 1: Sentence Translation Practice</button>
+                    <button class="secondary" onclick="navigate('ex2')">Exercise 2: Personality Adjectives</button>
+                    <button class="secondary" onclick="navigate('ex3')">Exercise 3: Transformation (A1)</button>
+                    <button class="secondary" onclick="navigate('ex4')">Exercise 4: Listening QCM</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 1 -->
+        <section id="ex1">
+            <div class="glass-pane">
+                <h2>Exercise 1: Translation Practice</h2>
+                <img src="https://images.unsplash.com/photo-1455390582262-044cdead27d8?auto=format&fit=crop&w=800&q=80" alt="Writing in a notebook" class="content-img">
+                <p class="img-caption">Focus on accuracy. Type the target English phrase.</p>
+                <p><strong>Instruction:</strong> TRANSLATE IN ENGLISH</p>
+                
+                <div id="ex1-container"></div>
+                
+                <div class="ex-nav">
+                    <button class="secondary" onclick="navigate('exercises-index')">⬅️ Index</button>
+                    <span class="breadcrumb">Exercise 1 of 4</span>
+                    <button class="secondary" onclick="navigate('ex2')">Next ➡️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 2 -->
+        <section id="ex2">
+            <div class="glass-pane">
+                <h2>Exercise 2: Matching Personality Adjectives</h2>
+                <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=80" alt="Digital connections" class="content-img">
+                <p class="img-caption">Connect the concepts.</p>
+                <p><strong>Instruction:</strong> Collega ogni aggettivo inglese alla traduzione corretta in italiano.</p>
+                
+                <div id="ex2-container"></div>
+                
+                <div class="ex-nav">
+                    <button class="secondary" onclick="navigate('ex1')">⬅️ Previous</button>
+                    <span class="breadcrumb">Exercise 2 of 4</span>
+                    <button class="secondary" onclick="navigate('ex3')">Next ➡️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 3 -->
+        <section id="ex3">
+            <div class="glass-pane">
+                <h2>Exercise 3: Transformation (A1)</h2>
+                <img src="https://images.unsplash.com/photo-1516382799247-87df95d790b7?auto=format&fit=crop&w=800&q=80" alt="Code transformation" class="content-img">
+                <p class="img-caption">Transform the data structure.</p>
+                <p><strong>Instruction:</strong> For each sentence:<br>1. Write the negative form.<br>2. Write the interrogative form.</p>
+                
+                <div id="ex3-container"></div>
+                
+                <div class="ex-nav">
+                    <button class="secondary" onclick="navigate('ex2')">⬅️ Previous</button>
+                    <span class="breadcrumb">Exercise 3 of 4</span>
+                    <button class="secondary" onclick="navigate('ex4')">Next ➡️</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXERCISE 4 -->
+        <section id="ex4">
+            <div class="glass-pane">
+                <h2>Exercise 4: Listening QCM</h2>
+                <img src="https://images.unsplash.com/photo-1612831455740-a2f6212eeeb2?auto=format&fit=crop&w=800&q=80" alt="Audio equalizer" class="content-img">
+                <p class="img-caption">Analyze the audio sequence.</p>
+                
+                <div style="background: rgba(0,0,0,0.1); padding: 16px; border-radius: 8px; margin-bottom: 24px; border: 1px solid var(--neon-accent);">
+                    <p style="margin: 0; color: var(--neon-accent); font-weight: bold;">Instruction: LISTEN TO THE AUDIO IN THE CLASSROOM AND ANSWER TO THE QUESTIONS.</p>
+                </div>
+                
+                <div id="ex4-container"></div>
+                
+                <!-- Audio Transcript Section -->
+                <div class="transcript-box">
+                    <h3>Audio Transcript: This Is Our Team</h3>
+                    <p>This is our team at Green City Hotel. We are a small group, but we work very well together. These are my colleagues, and they are all different. That is what makes our team special.</p>
+                    <p>This is Mr Brown, our receptionist. He is a very patient and organised person. His desk is always clean, and his computer is always ready. These are his notes and his lists. He likes his job, and he loves helping tourists. Those are his guests in the lobby. They are curious and friendly, and he always answers their questions with a smile.</p>
+                    <p>That is Mrs Taylor, our nurse. Her office is next to the reception. She is kind and responsible. These are her medical bags, and that is her small car outside. She works very hard, but she is always calm. Her students say she is intelligent and helpful. This is her favourite book about health.</p>
+                    <p>These are our drivers, Tom and Alex. Their cars are new and fast, but they are very careful drivers. Tom is serious and organised. His car is always clean. Alex is more creative and friendly. Those are their tourists near the entrance. The tourists like their service because they are polite and professional.</p>
+                    <p>This is my teacher, Mr Davis. He works with our student interns. He is patient and motivating. His class is small but interesting. These are his students. They are shy at the beginning, but they become more confident every day. That is his laptop on the table. He prepares his lessons very carefully.</p>
+                </div>
+                
+                <div class="ex-nav">
+                    <button class="secondary" onclick="navigate('ex3')">⬅️ Previous</button>
+                    <span class="breadcrumb">Exercise 4 of 4</span>
+                    <button class="secondary" onclick="navigate('closing')">Finish 🏁</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CLOSING SECTION -->
+        <section id="closing">
+            <div class="glass-pane hero">
+                <h2>System Reboot Complete ⚡</h2>
+                <p>Congratulations on completing the module! Your progress has been locally verified.</p>
+                <button onclick="navigate('home')">Return to Home 🏠</button>
+            </div>
+            <footer style="font-size: 1.3rem; color: var(--neon-primary); font-weight: bold; letter-spacing: 1px; padding: 40px 20px; border-top: 2px solid var(--glass-border); text-shadow: 0 0 10px rgba(255, 0, 127, 0.4);">site designed by prof. MARIA GRAZIA BIANCO — 2026</footer>
+        </section>
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        function navigate(targetId) {
+            document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active');
+            
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if(link.getAttribute('data-target') === targetId) {
+                    link.classList.add('active');
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigate(link.getAttribute('data-target'));
+            });
+        });
+
+        // --- Core Checker ---
+        function checkAnswer(inputId, correctAns, feedbackId) {
+            const input = document.getElementById(inputId);
+            const feedback = document.getElementById(feedbackId);
+            const val = input.value.trim().toLowerCase().replace(/[.,?]/g, '');
+            const target = correctAns.toLowerCase().replace(/[.,?]/g, '');
+            
+            input.classList.remove('anim-correct', 'anim-incorrect');
+            void input.offsetWidth;
+
+            if (val === target) {
+                input.classList.add('anim-correct');
+                feedback.innerHTML = '✨ Correct!';
+                feedback.className = 'feedback correct';
+            } else {
+                input.classList.add('anim-incorrect');
+                feedback.innerHTML = '❌ Not quite. Try again!';
+                feedback.className = 'feedback incorrect';
+            }
+        }
+
+        function toggleSolution(solId) {
+            const sol = document.getElementById(solId);
+            sol.style.display = sol.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // --- EXERCISE 1 DATA: Exact 96 Sentences extracted/reconstructed ---
+        const ex1Data = [
+            { it: "1. Questo è il mio libro.", en: "This is my book." },
+            { it: "2. Questa è la tua borsa?", en: "Is this your bag?" },
+            { it: "3. Quella è la sua (di lui) casa?", en: "Is that his house?" },
+            { it: "4. Questi sono i loro studenti.", en: "These are their students." },
+            { it: "5. Quelle non sono le nostre macchine.", en: "Those are not our cars." },
+            { it: "6. Questo è il suo (di lei) nome?", en: "Is this her name?" },
+            { it: "7. Queste sono le sue (di lui) borse?", en: "Are these his bags?" },
+            { it: "8. Quello è il suo (di lei) cane?", en: "Is that her dog?" },
+            { it: "9. Questi non sono i miei libri.", en: "These are not my books." },
+            { it: "10. Quelle sono le loro case.", en: "Those are their houses." },
+            { it: "11. Questo è il mio insegnante.", en: "This is my teacher." },
+            { it: "12. Quella è la sua (di lei) infermiera?", en: "Is that her nurse?" },
+            { it: "13. Questi sono i nostri studenti.", en: "These are our students." },
+            { it: "14. Quelle non sono le loro receptionist.", en: "Those are not their receptionists." },
+            { it: "15. Questo è il suo (di lui) cuoco.", en: "This is his cook." },
+            { it: "16. Quella è la sua (di lei) casa grande.", en: "That is her big house." },
+            { it: "17. Questi sono i loro autisti.", en: "These are their drivers." },
+            { it: "18. Quelle sono le nostre classi piccole.", en: "Those are our small classes." },
+            { it: "19. Questo è il mio studente.", en: "This is my student." },
+            { it: "20. Quello è il suo (di lei) cameriere?", en: "Is that her waiter?" },
+            { it: "21. Questi non sono i suoi (di lui) meccanici.", en: "These are not his mechanics." },
+            { it: "22. Quelle sono le loro macchine nuove.", en: "Those are their new cars." },
+            { it: "23. Questo è il suo (di lui) dottore?", en: "Is this his doctor?" },
+            { it: "24. Quella è la sua (di lei) parrucchiera.", en: "That is her hairdresser." },
+            { it: "25. Questi sono i nostri elettricisti.", en: "These are our electricians." },
+            { it: "26. Quelle non sono le loro borse.", en: "Those are not their bags." },
+            { it: "27. Questo è il suo (di lui) cane nel suo (di lei) letto.", en: "This is his dog in her bed." },
+            { it: "28. Quella è la sua (di lei) classe piccola.", en: "That is her small class." },
+            { it: "29. Questo non è il mio telefono.", en: "This is not my phone." },
+            { it: "30. Quella è la tua chiave?", en: "Is that your key?" },
+            { it: "31. Questi sono i suoi (di lui) occhiali.", en: "These are his glasses." },
+            { it: "32. Quelle non sono le sue (di lei) cuffie.", en: "Those are not her headphones." },
+            { it: "33. Questa è la nostra macchina.", en: "This is our car." },
+            { it: "34. Quelli sono i loro ombrelli?", en: "Are those their umbrellas?" },
+            { it: "35. Questo è il suo (di lei) libro nuovo?", en: "Is this her new book?" },
+            { it: "36. Queste non sono le nostre chiavi.", en: "These are not our keys." },
+            { it: "37. Quella è la mia giacca.", en: "That is my jacket." },
+            { it: "38. Questo è il suo (di lui) orologio?", en: "Is this his watch?" },
+            { it: "39. Queste sono le loro valigie.", en: "These are their suitcases." },
+            { it: "40. Quelle non sono le sue (di lei) penne.", en: "Those are not her pens." },
+            { it: "41. Questo è il nostro hotel.", en: "This is our hotel." },
+            { it: "42. Quelli sono i tuoi colleghi?", en: "Are those your colleagues?" },
+            { it: "43. Queste sono le sue (di lui) note.", en: "These are his notes." },
+            { it: "44. Questa non è la loro borsa.", en: "This is not their bag." },
+            { it: "45. Quella è la sua (di lei) scrivania.", en: "That is her desk." },
+            { it: "46. Questi sono i nostri autisti esperti.", en: "These are our expert drivers." },
+            { it: "47. Quelle sono le sue (di lui) liste?", en: "Are those his lists?" },
+            { it: "48. Questo è il mio computer.", en: "This is my computer." },
+            { it: "49. Quella non è la tua stanza.", en: "That is not your room." },
+            { it: "50. Queste sono le sue (di lei) borse mediche.", en: "These are her medical bags." },
+            { it: "51. Quelli sono i nostri ospiti.", en: "Those are our guests." },
+            { it: "52. Questa è la loro classe.", en: "This is their class." },
+            { it: "53. Questo non è il suo (di lui) portatile.", en: "This is not his laptop." },
+            { it: "54. Queste sono le mie chiavi nuove?", en: "Are these my new keys?" },
+            { it: "55. Quelle sono le sue (di lei) auto veloci.", en: "Those are her fast cars." },
+            { it: "56. Questa è la nostra infermiera seria.", en: "This is our serious nurse." },
+            { it: "57. Quello è il loro cuoco bravo?", en: "Is that their good cook?" },
+            { it: "58. Questi non sono i suoi (di lui) insegnanti.", en: "These are not his teachers." },
+            { it: "59. Quelle sono le tue receptionist.", en: "Those are your receptionists." },
+            { it: "60. Questa è la sua (di lei) famiglia.", en: "This is her family." },
+            { it: "61. Quelli non sono i nostri meccanici esperti.", en: "Those are not our expert mechanics." },
+            { it: "62. Quelle sono le sue (di lei) case moderne.", en: "Those are her modern houses." },
+            { it: "63. Questo è il suo (di lei) dottore competente.", en: "This is her competent doctor." },
+            { it: "64. Quello è il suo (di lui) parrucchiere creativo?", en: "Is that his creative hairdresser?" },
+            { it: "65. Questi non sono i suoi (di lei) elettricisti seri.", en: "These are not her serious electricians." },
+            { it: "66. Quelle sono le sue (di lui) borse grandi.", en: "Those are his big bags." },
+            { it: "67. Questo è il suo (di lui) cane calmo.", en: "This is his calm dog." },
+            { it: "68. Quella è la sua (di lei) classe piccola e interessante?", en: "Is that her interesting and small class?" },
+            { it: "69. Questi sono i suoi (di lei) libri utili.", en: "These are her useful books." },
+            { it: "70. Quelle non sono le sue (di lui) case grandi.", en: "Those are not his big houses." },
+            { it: "71. Questa è la sua (di lei) receptionist professionale.", en: "This is her professional receptionist." },
+            { it: "72. Quella è la sua (di lui) macchina nuova e veloce?", en: "Is that his new and fast car?" },
+            { it: "73. Questi sono i suoi (di lui) turisti curiosi.", en: "These are his curious tourists." },
+            { it: "74. Quelle sono le sue (di lei) classi organizzate.", en: "Those are her organised classes." },
+            { it: "75. Questo non è il suo (di lui) studente responsabile.", en: "This is not his responsible student." },
+            { it: "76. Quello è il suo (di lei) insegnante paziente?", en: "Is that her patient teacher?" },
+            { it: "77. Questi sono i suoi (di lui) camerieri gentili.", en: "These are his kind waiters." },
+            { it: "78. Quelle non sono le sue (di lei) macchine moderne.", en: "Those are not her modern cars." },
+            { it: "79. Questo è il suo (di lui) meccanico serio ed esperto.", en: "This is his serious and expert mechanic." },
+            { it: "80. Quella è la sua (di lei) infermiera disponibile?", en: "Is that her helpful nurse?" },
+            { it: "81. Questi sono i suoi (di lui) studenti motivati.", en: "These are his motivated students." },
+            { it: "82. Quelle sono le sue (di lei) case pulite.", en: "Those are her clean houses." },
+            { it: "83. Questo è il suo (di lei) cuoco creativo e bravo.", en: "This is her creative and good cook." },
+            { it: "84. Quello non è il suo (di lui) parrucchiere amichevole.", en: "That is not his friendly hairdresser." },
+            { it: "85. Questi sono i suoi (di lui) elettricisti competenti.", en: "These are his competent electricians." },
+            { it: "86. Quelle sono le sue (di lei) borse grandi.", en: "Those are her big bags." },
+            { it: "87. Questo è il suo (di lui) autista attento.", en: "This is his careful driver." },
+            { it: "88. Quella è la sua (di lei) classe interessante?", en: "Is that her interesting class?" },
+            { it: "89. Questi non sono i suoi (di lei) studenti timidi.", en: "These are not her shy students." },
+            { it: "90. Quelle sono le sue (di lui) macchine nuove e veloci.", en: "Those are his new and fast cars." },
+            { it: "91. Questo è il suo (di lei) studente intelligente.", en: "This is her intelligent student." },
+            { it: "92. Quella è la sua (di lui) casa moderna?", en: "Is that his modern house?" },
+            { it: "93. Questi sono i suoi (di lei) libri nuovi.", en: "These are her new books." },
+            { it: "94. Quelle non sono le sue (di lui) classi organizzate.", en: "Those are not his organised classes." },
+            { it: "95. Questo è il suo (di lui) insegnante paziente e gentile.", en: "This is his patient and kind teacher." },
+            { it: "96. Quella non è la sua (di lei) macchina nuova.", en: "That is not her new car." }
+        ];
+
+        function renderEx1() {
+            const container = document.getElementById('ex1-container');
+            let html = '';
+            ex1Data.forEach((item, index) => {
+                html += `
+                <div class="exercise-item">
+                    <p><strong>${item.it}</strong></p>
+                    <input type="text" id="ex1-in-${index}" placeholder="Type English translation...">
+                    <button onclick="checkAnswer('ex1-in-${index}', '${item.en.replace(/'/g, "\\'")}', 'ex1-fb-${index}')">Check</button>
+                    <button class="secondary" onclick="toggleSolution('ex1-sol-${index}')">Show Solution</button>
+                    <div id="ex1-fb-${index}" class="feedback"></div>
+                    <div id="ex1-sol-${index}" class="solution-box">Solution: ${item.en}</div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- EXERCISE 2 DATA: Exact 63 Adjectives Matching ---
+        const ex2Data = [
+            { id: 1, en: "good", it: "buono" }, { id: 2, en: "nice", it: "simpatico" }, { id: 3, en: "kind", it: "gentile" },
+            { id: 4, en: "friendly", it: "amichevole" }, { id: 5, en: "happy", it: "felice" }, { id: 6, en: "funny", it: "divertente" },
+            { id: 7, en: "beautiful", it: "bello" }, { id: 8, en: "young", it: "giovane" }, { id: 9, en: "bad", it: "cattivo" },
+            { id: 10, en: "mean", it: "meschino" }, { id: 11, en: "unkind", it: "scortese" }, { id: 12, en: "unfriendly", it: "poco amichevole" },
+            { id: 13, en: "sad", it: "triste" }, { id: 14, en: "serious", it: "serio" }, { id: 15, en: "ugly", it: "brutto" },
+            { id: 16, en: "old", it: "vecchio" }, { id: 17, en: "honest", it: "onesto" }, { id: 18, en: "dishonest", it: "disonesto" },
+            { id: 19, en: "generous", it: "generoso" }, { id: 20, en: "stingy", it: "avaro" }, { id: 21, en: "patient", it: "paziente" },
+            { id: 22, en: "impatient", it: "impaziente" }, { id: 23, en: "polite", it: "educato" }, { id: 24, en: "rude", it: "maleducato" },
+            { id: 25, en: "helpful", it: "disponibile" }, { id: 26, en: "unhelpful", it: "poco disponibile" }, { id: 27, en: "responsible", it: "responsabile" },
+            { id: 28, en: "irresponsible", it: "irresponsabile" }, { id: 29, en: "confident", it: "sicuro di sé" }, { id: 30, en: "insecure", it: "insicuro" },
+            { id: 31, en: "shy", it: "timido" }, { id: 32, en: "outgoing", it: "socievole" }, { id: 33, en: "quiet", it: "silenzioso" },
+            { id: 34, en: "talkative", it: "chiacchierone" }, { id: 35, en: "nervous", it: "nervoso" }, { id: 36, en: "relaxed", it: "rilassato" },
+            { id: 37, en: "intelligent", it: "intelligente" }, { id: 38, en: "unintelligent", it: "poco intelligente" }, { id: 39, en: "creative", it: "creativo" },
+            { id: 40, en: "uncreative", it: "poco creativo" }, { id: 41, en: "organized", it: "organizzato" }, { id: 42, en: "disorganized", it: "disorganizzato" },
+            { id: 43, en: "professional", it: "professionale" }, { id: 44, en: "unprofessional", it: "poco professionale" }, { id: 45, en: "reliable", it: "affidabile" },
+            { id: 46, en: "unreliable", it: "inaffidabile" }, { id: 47, en: "hardworking", it: "lavoratore" }, { id: 48, en: "lazy", it: "pigro" },
+            { id: 49, en: "flexible", it: "flessibile" }, { id: 50, en: "inflexible", it: "inflessibile" }, { id: 51, en: "efficient", it: "efficiente" },
+            { id: 52, en: "inefficient", it: "inefficiente" }, { id: 53, en: "punctual", it: "puntuale" }, { id: 54, en: "late", it: "in ritardo" },
+            { id: 55, en: "motivated", it: "motivato" }, { id: 56, en: "unmotivated", it: "demotivato" }, { id: 57, en: "practical", it: "pratico" },
+            { id: 58, en: "impractical", it: "poco pratico" }, { id: 59, en: "independent", it: "indipendente" }, { id: 60, en: "dependent", it: "dipendente" },
+            { id: 61, en: "experienced", it: "esperto" }, { id: 62, en: "inexperienced", it: "inesperto" }, { id: 63, en: "selfish", it: "egoista" }
+        ];
+
+        function renderEx2() {
+            const container = document.getElementById('ex2-container');
+            let html = '';
+            
+            // Generate full italian list for random options
+            const allIt = ex2Data.map(d => d.it);
+
+            ex2Data.forEach((item) => {
+                let opts = [item.it];
+                while(opts.length < 4) {
+                    let r = allIt[Math.floor(Math.random() * allIt.length)];
+                    if(!opts.includes(r)) opts.push(r);
+                }
+                opts.sort(() => Math.random() - 0.5);
+
+                let optionsHtml = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+
+                html += `
+                <div class="exercise-item" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                    <span style="flex: 1; min-width: 150px;"><strong>${item.id}.</strong> ${item.en}</span>
+                    <select id="ex2-sel-${item.id}" style="flex: 2; min-width: 200px; margin-bottom: 0;">
+                        <option value="">-- Seleziona traduzione --</option>
+                        ${optionsHtml}
+                    </select>
+                    <button onclick="checkAnswer('ex2-sel-${item.id}', '${item.it}', 'ex2-fb-${item.id}')">Check</button>
+                    <div id="ex2-fb-${item.id}" class="feedback" style="width: 100%;"></div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- EXERCISE 3 DATA: Exact 25 Transformations ---
+        const ex3Data = [
+            { base: "1. She is kind.", neg: "She isn't kind.", int: "Is she kind?" },
+            { base: "2. I am happy.", neg: "I am not happy.", int: "Am I happy?" },
+            { base: "3. He is serious.", neg: "He isn't serious.", int: "Is he serious?" },
+            { base: "4. They are motivated.", neg: "They aren't motivated.", int: "Are they motivated?" },
+            { base: "5. We are confident.", neg: "We aren't confident.", int: "Are we confident?" },
+            { base: "6. You like your job.", neg: "You don't like your job.", int: "Do you like your job?" },
+            { base: "7. She loves her city.", neg: "She doesn't love her city.", int: "Does she love her city?" },
+            { base: "8. He works in his office.", neg: "He doesn't work in his office.", int: "Does he work in his office?" },
+            { base: "9. They live in their house.", neg: "They don't live in their house.", int: "Do they live in their house?" },
+            { base: "10. We love our family.", neg: "We don't love our family.", int: "Do we love our family?" },
+            { base: "11. She is friendly.", neg: "She isn't friendly.", int: "Is she friendly?" },
+            { base: "12. He is honest.", neg: "He isn't honest.", int: "Is he honest?" },
+            { base: "13. I am shy.", neg: "I am not shy.", int: "Am I shy?" },
+            { base: "14. They are lazy.", neg: "They aren't lazy.", int: "Are they lazy?" },
+            { base: "15. You are patient.", neg: "You aren't patient.", int: "Are you patient?" },
+            { base: "16. She works in her shop.", neg: "She doesn't work in her shop.", int: "Does she work in her shop?" },
+            { base: "17. He loves his job.", neg: "He doesn't love his job.", int: "Does he love his job?" },
+            { base: "18. You live in a big house.", neg: "You don't live in a big house.", int: "Do you live in a big house?" },
+            { base: "19. They like their teacher.", neg: "They don't like their teacher.", int: "Do they like their teacher?" },
+            { base: "20. We work in a hotel.", neg: "We don't work in a hotel.", int: "Do we work in a hotel?" },
+            { base: "21. She is relaxed.", neg: "She isn't relaxed.", int: "Is she relaxed?" },
+            { base: "22. He is funny.", neg: "He isn't funny.", int: "Is he funny?" },
+            { base: "23. We are happy.", neg: "We aren't happy.", int: "Are we happy?" },
+            { base: "24. They are beautiful.", neg: "They aren't beautiful.", int: "Are they beautiful?" },
+            { base: "25. I am confident.", neg: "I am not confident.", int: "Am I confident?" }
+        ];
+
+        function checkEx3(idx) {
+            const negIn = document.getElementById(`ex3-neg-${idx}`);
+            const intIn = document.getElementById(`ex3-int-${idx}`);
+            const fb = document.getElementById(`ex3-fb-${idx}`);
+            
+            const negVal = negIn.value.trim().toLowerCase().replace(/[?.]/g, '');
+            const intVal = intIn.value.trim().toLowerCase().replace(/[?.]/g, '');
+            
+            const negTarget = ex3Data[idx].neg.toLowerCase().replace(/[?.]/g, '');
+            const intTarget = ex3Data[idx].int.toLowerCase().replace(/[?.]/g, '');
+            
+            negIn.classList.remove('anim-correct', 'anim-incorrect');
+            intIn.classList.remove('anim-correct', 'anim-incorrect');
+            void negIn.offsetWidth;
+            void intIn.offsetWidth;
+
+            let correctCount = 0;
+            if (negVal === negTarget) { negIn.classList.add('anim-correct'); correctCount++; }
+            else { negIn.classList.add('anim-incorrect'); }
+            
+            if (intVal === intTarget) { intIn.classList.add('anim-correct'); correctCount++; }
+            else { intIn.classList.add('anim-incorrect'); }
+
+            if (correctCount === 2) {
+                fb.innerHTML = '✨ Both correct!';
+                fb.className = 'feedback correct';
+            } else {
+                fb.innerHTML = '❌ Check your answers. Use contracted negative forms.';
+                fb.className = 'feedback incorrect';
+            }
+        }
+
+        function renderEx3() {
+            const container = document.getElementById('ex3-container');
+            let html = '';
+            ex3Data.forEach((item, index) => {
+                html += `
+                <div class="exercise-item">
+                    <p><strong>${item.base}</strong></p>
+                    <input type="text" id="ex3-neg-${index}" placeholder="Negative form (e.g. She isn't...)">
+                    <input type="text" id="ex3-int-${index}" placeholder="Interrogative form (e.g. Is she...?)">
+                    <button onclick="checkEx3(${index})">Check</button>
+                    <button class="secondary" onclick="toggleSolution('ex3-sol-${index}')">Show Solution</button>
+                    <div id="ex3-fb-${index}" class="feedback"></div>
+                    <div id="ex3-sol-${index}" class="solution-box">
+                        <strong>Negative:</strong> ${item.neg} <br>
+                        <strong>Interrogative:</strong> ${item.int}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- EXERCISE 4 DATA: Exact 20 Questions numbered 1 to 20 ---
+        const ex4Data = [
+            { q: "1. The team is...", options: ["A) large", "B) small", "C) nervous"], ans: 1 },
+            { q: "2. The receptionist is...", options: ["A) Mr Brown", "B) Mrs Taylor", "C) Tom"], ans: 0 },
+            { q: "3. Mr Brown's desk is...", options: ["A) messy", "B) always clean", "C) new"], ans: 1 },
+            { q: "4. Mrs Taylor's office is next to...", options: ["A) the entrance", "B) the reception", "C) the kitchen"], ans: 1 },
+            { q: "5. Mrs Taylor is always...", options: ["A) calm and professional", "B) nervous and professional", "C) calm and careless"], ans: 0 },
+            { q: "6. The tourists are...", options: ["A) serious and friendly", "B) curious and friendly", "C) angry and curious"], ans: 1 },
+            { q: "7. The receptionist is NOT...", options: ["A) polite", "B) patient", "C) nervous"], ans: 2 },
+            { q: "8. The cook is...", options: ["A) creative and hardworking", "B) serious and organised", "C) creative and lazy"], ans: 0 },
+            { q: "9. The mechanic's tools are...", options: ["A) old", "B) new", "C) slow"], ans: 1 },
+            { q: "10. The electricians are...", options: ["A) careless and organised", "B) careful and organised", "C) careful and nervous"], ans: 1 },
+            { q: "11. The hairdressers are...", options: ["A) creative and friendly", "B) shy and friendly", "C) creative and serious"], ans: 0 },
+            { q: "12. The team members are NOT...", options: ["A) different", "B) organised", "C) lazy"], ans: 2 },
+            { q: "13. The teacher's students are...", options: ["A) shy and irresponsible", "B) intelligent and motivated", "C) intelligent and lazy"], ans: 1 },
+            { q: "14. The receptionist's desk is...", options: ["A) modern", "B) organised", "C) fast"], ans: 1 },
+            { q: "15. The mechanic is...", options: ["A) serious and competent", "B) serious and shy", "C) competent and lazy"], ans: 0 },
+            { q: "16. The nurse is NOT...", options: ["A) kind", "B) responsible", "C) rude"], ans: 2 },
+            { q: "17. The drivers' cars are...", options: ["A) slow", "B) old", "C) fast"], ans: 2 },
+            { q: "18. The tourists are NOT...", options: ["A) curious", "B) friendly", "C) angry"], ans: 2 },
+            { q: "19. The cook is NOT...", options: ["A) careless", "B) creative", "C) hardworking"], ans: 0 },
+            { q: "20. The team is described as...", options: ["A) small and lazy", "B) nervous and careless", "C) small and working well together"], ans: 2 }
+        ];
+
+        function checkEx4(qIdx, optIdx) {
+            const data = ex4Data[qIdx];
+            const fb = document.getElementById(`ex4-fb-${qIdx}`);
+            
+            if (optIdx === data.ans) {
+                fb.innerHTML = '✨ Correct!';
+                fb.className = 'feedback correct';
+            } else {
+                fb.innerHTML = '❌ Incorrect. Listen or read again!';
+                fb.className = 'feedback incorrect';
+            }
+        }
+
+        function renderEx4() {
+            const container = document.getElementById('ex4-container');
+            let html = '';
+            ex4Data.forEach((item, qIdx) => {
+                let optionsHtml = item.options.map((opt, optIdx) => `
+                    <label class="qcm-option">
+                        <input type="radio" name="qcm-${qIdx}" onchange="checkEx4(${qIdx}, ${optIdx})">
+                        ${opt}
+                    </label>
+                `).join('');
+
+                html += `
+                <div class="exercise-item">
+                    <p><strong>${item.q}</strong></p>
+                    ${optionsHtml}
+                    <button class="secondary" onclick="toggleSolution('ex4-sol-${qIdx}')" style="margin-top: 10px;">Show Solution</button>
+                    <div id="ex4-fb-${qIdx}" class="feedback"></div>
+                    <div id="ex4-sol-${qIdx}" class="solution-box">
+                        Correct answer: ${item.options[item.ans]}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        window.onload = () => {
+            renderEx1();
+            renderEx2();
+            renderEx3();
+            renderEx4();
+        };
+    </script>
+</body>
+</html>
